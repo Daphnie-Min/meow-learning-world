@@ -1,1 +1,233 @@
 
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#eee8ff">
+<title>Meow Learning World</title>
+<style>
+:root {
+  --lavender:#eee8ff;
+  --purple:#8d79c7;
+  --deep:#594b83;
+  --pink:#f8e4ef;
+  --cream:#fffaf2;
+  --ink:#49445b;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:system-ui,-apple-system,sans-serif;
+  background:var(--cream);
+  color:var(--ink);
+}
+header{
+  background:var(--lavender);
+  padding:22px 18px;
+  border-radius:0 0 28px 28px;
+}
+h1{margin:0;color:var(--deep);font-size:27px}
+.subtitle{margin-top:5px;color:#746a8b}
+main{padding:18px;max-width:760px;margin:auto}
+.cat{
+  background:#fff;
+  border:2px solid #e9defb;
+  border-radius:22px;
+  padding:20px;
+  margin:16px 0;
+  text-align:center;
+}
+.cat-art{font-size:58px}
+.card{
+  background:white;
+  padding:17px;
+  margin:12px 0;
+  border:1px solid #eee6f7;
+  border-radius:18px;
+}
+button{
+  background:var(--purple);
+  color:white;
+  border:0;
+  border-radius:13px;
+  padding:12px 16px;
+  font-size:15px;
+  cursor:pointer;
+}
+button:active{opacity:.8}
+input{
+  width:100%;
+  padding:13px;
+  border:1px solid #d9cfee;
+  border-radius:12px;
+  font-size:16px;
+  margin:10px 0;
+}
+nav{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin:16px 0;
+}
+nav button{flex:1;min-width:90px}
+.hidden{display:none}
+.word{font-size:25px;color:var(--deep);font-weight:700}
+.translation{font-size:18px;margin:10px 0}
+small{color:#827a91}
+.progress{
+  height:9px;background:#eee8f5;border-radius:20px;
+  overflow:hidden;margin:10px 0;
+}
+.progress span{display:block;height:100%;background:#a995db;width:0}
+footer{text-align:center;padding:25px;color:#8b819b}
+</style>
+</head>
+<body>
+<header>
+  <h1>Meow Learning World</h1>
+  <div class="subtitle">A little step every day, a wider world tomorrow.</div>
+</header>
+
+<main>
+  <section class="cat">
+    <div class="cat-art">🐈</div>
+    <h2>Welcome to Meow World!</h2>
+    <p>Chào mừng cậu đến với thế giới học tập của chúng mình.</p>
+  </section>
+
+  <nav>
+    <button onclick="show('home')">Home</button>
+    <button onclick="show('vocab')">Vocabulary</button>
+    <button onclick="show('games')">Games</button>
+    <button onclick="show('profile')">Profile</button>
+  </nav>
+
+  <section id="home">
+    <div class="card">
+      <h2>🌷 Your learning journey</h2>
+      <p>Hôm nay chúng ta cùng học một chút nhé!</p>
+      <div class="progress"><span id="progress"></span></div>
+      <small id="stats">0 từ đã học</small>
+    </div>
+  </section>
+
+  <section id="vocab" class="hidden">
+    <div class="card">
+      <h2>Vocabulary Master</h2>
+      <p>Chọn cấp độ từ vựng</p>
+      <select id="level" onchange="filterWords()">
+        <option value="A1">A1</option>
+        <option value="A2">A2</option>
+        <option value="B1">B1</option>
+        <option value="B2">B2</option>
+        <option value="C1">C1</option>
+        <option value="C2">C2</option>
+      </select>
+      <div id="wordCard" class="card"></div>
+      <button onclick="nextWord()">Từ tiếp theo →</button>
+      <button onclick="markLearned()">Đã học ✓</button>
+    </div>
+  </section>
+
+  <section id="games" class="hidden">
+    <div class="card">
+      <h2>🎮 Game Center</h2>
+      <p>Chọn đáp án đúng với từ tiếng Anh:</p>
+      <div id="question"></div>
+      <div id="answers"></div>
+      <p id="feedback"></p>
+    </div>
+  </section>
+
+  <section id="profile" class="hidden">
+    <div class="card">
+      <h2>My Profile</h2>
+      <p>Words learned: <b id="total">0</b></p>
+      <p>Meow Learning World – Version 1.0</p>
+    </div>
+  </section>
+</main>
+
+<footer>Made for curious minds · Meow World</footer>
+
+<script>
+const words = [
+ {w:"abandon",m:"từ bỏ",l:"B2",p:"verb",e:"to leave something behind"},
+ {w:"ability",m:"khả năng",l:"A2",p:"noun",e:"the power or skill to do something"},
+ {w:"beautiful",m:"đẹp",l:"A1",p:"adjective",e:"pleasing to look at"},
+ {w:"benefit",m:"lợi ích",l:"B1",p:"noun",e:"an advantage or positive effect"},
+ {w:"challenge",m:"thử thách",l:"B1",p:"noun",e:"something difficult that tests your ability"},
+ {w:"curious",m:"tò mò",l:"A2",p:"adjective",e:"eager to know or learn something"},
+ {w:"environment",m:"môi trường",l:"B1",p:"noun",e:"the natural world around us"},
+ {w:"generous",m:"hào phóng",l:"B1",p:"adjective",e:"willing to give or share"},
+ {w:"improve",m:"cải thiện",l:"A2",p:"verb",e:"to become or make something better"},
+ {w:"significant",m:"đáng kể",l:"B2",p:"adjective",e:"important or noticeable"}
+];
+let index=0;
+let learned=JSON.parse(localStorage.getItem("meowLearned")||"[]");
+let current=words[0];
+
+function show(id){
+ ["home","vocab","games","profile"].forEach(x=>
+ document.getElementById(x).classList.toggle("hidden",x!==id));
+ if(id==="vocab")filterWords();
+ if(id==="games")newQuestion();
+ updateStats();
+}
+function filterWords(){
+ let level=document.getElementById("level").value;
+ let list=words.filter(x=>x.l===level);
+ current=list[0]||words[0];
+ renderWord();
+}
+function renderWord(){
+ document.getElementById("wordCard").innerHTML=
+ `<div class="word">${current.w}</div>
+ <small>${current.l} · ${current.p}</small>
+ <div class="translation">${current.m}</div>
+ <p>${current.e}</p>`;
+}
+function nextWord(){
+ let level=document.getElementById("level").value;
+ let list=words.filter(x=>x.l===level);
+ index=(index+1)%Math.max(list.length,1);
+ current=list[index]||words[0];
+ renderWord();
+}
+function markLearned(){
+ if(!learned.includes(current.w)){
+ learned.push(current.w);
+ localStorage.setItem("meowLearned",JSON.stringify(learned));
+ }
+ updateStats();
+}
+function updateStats(){
+ document.getElementById("stats").textContent=learned.length+" từ đã học";
+ document.getElementById("total").textContent=learned.length;
+ document.getElementById("progress").style.width=Math.min(learned.length*10,100)+"%";
+}
+function newQuestion(){
+ let q=words[Math.floor(Math.random()*words.length)];
+ let options=[q,...words.filter(x=>x.w!==q.w).sort(()=>Math.random()-.5).slice(0,3)]
+ .sort(()=>Math.random()-.5);
+ document.getElementById("question").textContent="“"+q.m+"” tiếng Anh là gì?";
+ document.getElementById("answers").innerHTML="";
+ document.getElementById("feedback").textContent="";
+ options.forEach(o=>{
+  let b=document.createElement("button");
+  b.textContent=o.w;
+  b.style.margin="5px";
+  b.onclick=()=>{
+   document.getElementById("feedback").textContent=
+   o.w===q.w?"Chính xác! 🌷":"Chưa đúng, hãy thử lại nhé.";
+  };
+  document.getElementById("answers").appendChild(b);
+ });
+}
+updateStats();
+renderWord();
+</script>
+</body>
+</html>
+
